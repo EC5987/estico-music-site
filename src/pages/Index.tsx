@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Modal } from '@/components/Modal';
 import { AboutSection } from '@/components/sections/AboutSection';
@@ -9,14 +9,20 @@ import { PostProductionSection } from '@/components/sections/PostProductionSecti
 import NotFound from './NotFound';
 import studioBackground from '@/assets/studio-background.jpg';
 import logoStacked from '@/assets/Estico-Logo-stacked.png';
-import logoDefault from '@/assets/Estico-Logo.png';
+import aboutPhoto from '@/assets/about-studio.webp';
+import servicesPhoto from '@/assets/services-studio.webp';
 
-const useStacked = true;           // flip to false to try the horizontal
-const logoSrc = useStacked ? logoStacked : logoDefault;
+let photosRequested = false;
 
-
-
-
+function preloadSectionPhotos() {
+  if (photosRequested) return;
+  photosRequested = true;
+  for (const src of [aboutPhoto, servicesPhoto]) {
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.src = src;
+  }
+}
 
 const sections = [
   { path: 'about', title: 'About', component: AboutSection },
@@ -32,6 +38,25 @@ const Index = () => {
   const navigate = useNavigate();
   const active = sections.find(item => item.path === section);
   const ActiveComponent = active?.component;
+
+  const [preloadPlayers, setPreloadPlayers] = useState(false);
+  const [musicSession, setMusicSession] = useState(0);
+  useEffect(() => {
+    if (section === 'music') return () => setMusicSession(value => value + 1);
+  }, [section]);
+
+  useEffect(() => {
+    function preload() {
+      preloadSectionPhotos();
+      setPreloadPlayers(true);
+    }
+    if (document.readyState === 'complete') {
+      preload();
+    } else {
+      window.addEventListener('load', preload, { once: true });
+      return () => window.removeEventListener('load', preload);
+    }
+  }, []);
 
   useEffect(() => {
     if (!active) return;
@@ -71,9 +96,9 @@ const Index = () => {
 
 {/* Logo */}
 <img
-  src={logoSrc}
+  src={logoStacked}
   alt="ESTICO Music logo"
-  className="mx-auto h-[200px] md:h-[300px] lg:h-[380px] object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.45)] -translate-y-3"
+  className="studio-logo mx-auto h-[200px] md:h-[300px] lg:h-[380px] object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.45)] -translate-y-3"
   loading="eager"
   decoding="async"
 />
@@ -98,7 +123,7 @@ const Index = () => {
                 key={section.path}
                 to={'/' + section.path}
                 state={{ fromLanding: true }}
-                className="btn-boutique px-3 whitespace-nowrap last:col-span-2 md:px-5"
+                className="studio-nav-link btn-boutique px-3 whitespace-nowrap last:col-span-2 md:px-5"
               >
                 {section.title}
               </Link>
@@ -109,11 +134,27 @@ const Index = () => {
 
       {/* Modal */}
       <Modal
-        isOpen={Boolean(active)}
         onClose={() => location.state?.fromLanding ? navigate(-1) : navigate('/', { replace: true })}
         title={active?.title ?? ''}
+        navigation={
+          <nav aria-label="Studio sections" className="studio-section-nav">
+            {sections.map(item => (
+              <Link key={item.path} to={'/' + item.path} replace state={location.state}
+                aria-current={item.path === active?.path ? 'page' : undefined}>
+                {item.title}
+              </Link>
+            ))}
+          </nav>
+        }
       >
-        {ActiveComponent && <ActiveComponent />}
+        <div hidden={section !== 'music'} className="studio-reveal">
+          {(preloadPlayers || section === 'music') && <MusicSection key={musicSession} />}
+        </div>
+        <div hidden={section !== 'post-production'} className="studio-reveal">
+          {(preloadPlayers || section === 'post-production') && <PostProductionSection />}
+        </div>
+        {ActiveComponent && section !== 'music' && section !== 'post-production' &&
+          <div key={section} className="studio-reveal"><ActiveComponent /></div>}
       </Modal>
     </div>
   );

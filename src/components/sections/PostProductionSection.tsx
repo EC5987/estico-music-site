@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, Play, X } from 'lucide-react';
 
 const projects = [
   { title: 'Harry Potter y la Piedra Filosofal', subtitle: 'Teaser trailer (Latin American Spanish)', client: 'HBO Max', year: 2026, platform: 'YouTube', id: 'H2Gf5fWQw2s', description: 'Re-recording mixer.' },
@@ -22,9 +22,75 @@ function embedUrl(platform: string, id: string) {
   return platform === 'YouTube' ? 'https://www.youtube.com/embed/' + id : 'https://player.vimeo.com/video/' + id;
 }
 
-export function PostProductionSection() {
+const thumbnailSizes = ['maxresdefault', 'sddefault', 'hqdefault'];
+
+function YouTubePoster({ id }: { id: string }) {
+  const [size, setSize] = useState(0);
+  const [ready, setReady] = useState(false);
+  if (size >= thumbnailSizes.length) return null;
+
+  return (
+    <>
+      <img
+        alt=""
+        src={'https://i.ytimg.com/vi/' + id + '/' + thumbnailSizes[size] + '.jpg'}
+        className={'absolute inset-0 h-full w-full object-cover ' + (ready ? '' : 'opacity-0')}
+        onLoad={event => {
+          if (event.currentTarget.naturalWidth <= 120) setSize(size + 1);
+          else setReady(true);
+        }}
+        onError={() => setSize(size + 1)}
+      />
+      {ready && <span className="absolute inset-0 grid place-items-center bg-black/10">
+        <span className="grid h-11 w-16 place-items-center rounded-xl bg-black/75 text-white">
+          <Play size={22} fill="currentColor" aria-hidden="true" />
+        </span>
+      </span>}
+    </>
+  );
+}
+
+function ProjectPlayer({ project }: { project: (typeof projects)[number] }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [playing, setPlaying] = useState<(typeof projects)[number] | null>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [session, setSession] = useState(0);
+  const youtube = project.platform === 'YouTube';
+  const url = new URL(embedUrl(project.platform, project.id));
+  if (youtube) {
+    url.searchParams.set('enablejsapi', '1');
+    url.searchParams.set('origin', window.location.origin);
+  }
+
+  function expand() {
+    dialog.current?.showModal();
+    setExpanded(true);
+    const command = youtube ? { event: 'command', func: 'playVideo', args: [] } : { method: 'play' };
+    frame.current?.contentWindow?.postMessage(JSON.stringify(command), url.origin);
+  }
+
+  return (
+    <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-card">
+      <dialog ref={dialog} aria-label={project.title} className="project-player"
+        onClose={() => { setExpanded(false); setSession(value => value + 1); }}>
+        {expanded && <div className="flex items-center justify-between gap-3 px-4 py-2">
+          <h3 className="font-raleway">{project.title}</h3>
+          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close video" className="rounded p-2 hover:bg-muted"><X size={18} /></button>
+        </div>}
+        <iframe key={session} ref={frame} className="block aspect-video w-full" title={project.title}
+          src={url.href} loading="eager" tabIndex={expanded ? 0 : -1}
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
+      </dialog>
+      <button type="button" aria-label={'Play ' + project.title + ' in expanded player'}
+        className="absolute inset-0 rounded-lg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        onClick={expand}>
+        {youtube && <YouTubePoster id={project.id} />}
+      </button>
+    </div>
+  );
+}
+
+export function PostProductionSection() {
   return (
     <div className="space-y-8">
       <p className="leading-relaxed text-muted-foreground">Mixer and sound designer for film, TV and advertising.</p>
@@ -36,16 +102,7 @@ export function PostProductionSection() {
               const youtube = platform === 'YouTube';
               return (
                 <article key={id}>
-                  <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-card">
-                    <iframe className="pointer-events-none h-full w-full" title={title + ' preview'} tabIndex={-1}
-                      aria-hidden="true" loading="lazy" src={embedUrl(platform, id)} />
-                    <button type="button" aria-label={'Play ' + title + ' in expanded player'}
-                      className="absolute inset-0 rounded-lg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-                      onClick={() => {
-                        setPlaying(project);
-                        dialog.current?.showModal();
-                      }} />
-                  </div>
+                  <ProjectPlayer project={project} />
                   <p className="mt-4 text-xs font-medium uppercase tracking-widest text-muted-foreground">{client}{year && ' · ' + year}</p>
                   <h3 className="mt-2 font-raleway text-2xl">
                     <a className="hover:underline" href={youtube ? 'https://www.youtube.com/watch?v=' + id : 'https://vimeo.com/' + id} target="_blank" rel="noreferrer">{title} <ArrowUpRight aria-hidden="true" size={15} className="inline text-muted-foreground" /></a>
@@ -73,18 +130,7 @@ export function PostProductionSection() {
           <h2 id="capabilities" className="font-raleway text-2xl">Capabilities</h2>
           <p className="mt-3 max-w-3xl leading-relaxed text-primary">5.1 and stereo mixing, dialogue editing, ADR and Foley, sound design, cutdowns and alternate mixes, delivery to broadcast, streaming, and social platform specifications, Pro Tools, iZotope RX.</p>
         </section>
-      <dialog ref={dialog} aria-labelledby="playing-title"
-        className="m-auto w-[min(94vw,144vh,72rem)] max-w-none rounded-xl border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/90"
-        onKeyDown={event => { if (event.key === 'Escape') event.stopPropagation(); }}
-        onClose={() => setPlaying(null)}>
-        <div className="flex items-center justify-between gap-3 px-4 py-2">
-          <h3 id="playing-title" className="font-raleway">{playing?.title}</h3>
-          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close video" className="rounded p-2 hover:bg-muted"><X size={18} /></button>
-        </div>
-        {playing && <iframe className="block aspect-video w-full" title={playing.title}
-          src={embedUrl(playing.platform, playing.id) + '?autoplay=1'}
-          allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />}
-      </dialog>
+
     </div>
   );
 }

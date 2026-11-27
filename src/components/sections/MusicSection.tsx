@@ -16,7 +16,7 @@ export const MusicSection: React.FC = () => {
     height="352"
     frameBorder="0"
     allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-    loading="lazy"
+    loading="eager"
     title="ESTICO Music | Selected Music"
   />
 </div>

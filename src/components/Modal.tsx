@@ -1,59 +1,50 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
-  isOpen: boolean;
   onClose: () => void;
   title: string;
-  children: React.ReactNode;
+  navigation: ReactNode;
+  children: ReactNode;
 }
 
-export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
-  const modalRef = useRef<HTMLDivElement>(null);
+export function Modal({ onClose, title, navigation, children }: ModalProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+
+  const open = Boolean(title);
+  useEffect(() => {
+    if (!open) return;
+    const panel = dialog.current!;
+    const previousOverflow = document.body.style.overflow;
+    panel.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      panel.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
 
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+    body.current?.scrollTo(0, 0);
+  }, [title]);
 
   return (
-    <div className="modal-overlay fade-enter fade-enter-active">
-      <div 
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        ref={modalRef}
-        className="modal-panel fade-enter fade-enter-active"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="sticky top-0 z-10 flex items-center justify-between p-6 border-b border-border bg-popover">
-          <h2 className="text-2xl font-semibold text-foreground">{title}</h2>
-          <button
-            aria-label={"Close " + title}
-            autoFocus
-            onClick={onClose}
-            className="p-2 rounded-lg hover:bg-muted/20 transition-colors duration-200"
-          >
-            <X className="w-5 h-5 text-muted-foreground hover:text-foreground" />
+    <dialog ref={dialog} aria-label={title} className="studio-dialog"
+      onCancel={event => { if (event.target === event.currentTarget) { event.preventDefault(); onClose(); } }}>
+      <header className="border-b border-white/10 px-4 sm:px-7">
+        <div className="flex items-center justify-between gap-2 pb-2 pt-4">
+          <h2 className="font-raleway text-3xl font-light">{title}</h2>
+          <button autoFocus onClick={onClose} aria-label={'Close ' + title}
+            className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-primary hover:bg-white/10">
+            <X size={18} />
           </button>
         </div>
-        <div className="p-6">
-          {children}
-        </div>
+        {navigation}
+      </header>
+      <div ref={body} className="min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-7">
+        {children}
       </div>
-    </div>
+    </dialog>
   );
-};
+}

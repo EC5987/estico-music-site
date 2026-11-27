@@ -224,3 +224,75 @@
     --hero-brightness: 0.75; /* or your preferred popup brightness */
   }
 }
+.studio-dialog {
+  width: min(48rem, calc(100% - 1.5rem));
+  max-height: min(90dvh, 60rem);
+  inset: max(5dvh, env(safe-area-inset-top)) 0 auto;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgb(207 190 162 / 24%);
+  border-radius: 1rem;
+  background: linear-gradient(155deg, #211e1b, #121212 32%, #0c0c0c);
+  color: hsl(var(--foreground));
+  box-shadow: 0 30px 95px rgb(0 0 0 / 65%);
+}
+
+.studio-dialog[open] { display: flex; flex-direction: column; }
+.studio-dialog::backdrop { background: rgb(0 0 0 / 48%); backdrop-filter: blur(9px); }
+
+.studio-section-nav {
+  display: flex;
+  gap: clamp(.6rem, 2vw, 1.5rem);
+  overflow-x: auto;
+}
+
+.studio-section-nav a {
+  flex: none;
+  padding: .7rem 0;
+  border-bottom: 2px solid transparent;
+  color: #bcb8b3;
+  font-size: clamp(.72rem, 2.8vw, .86rem);
+}
+
+.studio-section-nav a:focus-visible { outline-offset: -2px; }
+.studio-section-nav a:hover, .studio-section-nav a[aria-current] { color: #fff; }
+.studio-section-nav a[aria-current] { border-color: #ddbc90; }
+
+.studio-nav-link:hover, .studio-nav-link:focus-visible {
+  border-color: rgb(221 188 144 / 64%);
+  background: rgb(221 188 144 / 12%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio-dialog[open], .studio-reveal { animation: studio-arrive 240ms ease-out; }
+  .studio-nav-link:hover { transform: translateY(-2px); }
+  @keyframes studio-arrive {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio-logo { animation: logo-arrive 850ms cubic-bezier(.18,.72,.24,1) both; }
+
+  @keyframes logo-arrive {
+    from { opacity: 0; transform: translateY(-.25rem) scale(.97); }
+    to { opacity: 1; transform: translateY(-.75rem) scale(1); }
+  }
+}
+
+.project-player:not([open]) {
+  display: block;
+  position: static;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+.project-player[open] {
+  @apply m-auto max-w-none rounded-xl border border-border bg-card p-0 text-foreground shadow-2xl;
+  width: min(94vw, 144vh, 72rem);
+}
+.project-player::backdrop { background: rgb(0 0 0 / 90%); }
