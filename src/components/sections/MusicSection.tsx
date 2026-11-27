@@ -1,10 +1,10 @@
 import React from 'react';
 
-export const WorkSection: React.FC = () => {
+export const MusicSection: React.FC = () => {
   return (
     <div className="space-y-6">
       <p className="text-center text-muted-foreground">
-      A playlist of our work across genres and years
+      Selected music productions and mixes by Esteban Calderón.
       </p>
 
       <div className="w-full max-w-3xl mx-auto">
@@ -17,7 +17,7 @@ export const WorkSection: React.FC = () => {
     frameBorder="0"
     allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
     loading="lazy"
-    title="ESTICO Music — Selected Work"
+    title="ESTICO Music | Selected Music"
   />
 </div>
 

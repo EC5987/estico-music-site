@@ -32,13 +32,18 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
   return (
     <div className="modal-overlay fade-enter fade-enter-active">
       <div 
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         ref={modalRef}
         className="modal-panel fade-enter fade-enter-active"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-6 border-b border-border">
+        <div className="sticky top-0 z-10 flex items-center justify-between p-6 border-b border-border bg-popover">
           <h2 className="text-2xl font-semibold text-foreground">{title}</h2>
           <button
+            aria-label={"Close " + title}
+            autoFocus
             onClick={onClose}
             className="p-2 rounded-lg hover:bg-muted/20 transition-colors duration-200"
           >

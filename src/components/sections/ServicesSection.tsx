@@ -1,56 +1,31 @@
-import React from "react";
-import { KeyboardMusic, Speaker, AudioWaveform } from "lucide-react";
+import { ArrowRight } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import studio from '@/assets/services-studio.webp';
 
-export const ServicesSection: React.FC = () => {
-  const services = [
-    {
-      title: "Music Production",
-      description:
-        "From concept to final master, we guide artists through the full creative process. Whether it's developing melodies, arranging instrumentation, or sculpting the overall sound, our productions are designed to bring out the unique character of every project.",
-      icon: <KeyboardMusic className="w-6 h-6" />,
-    },
-    {
-      title: "Mixing & Mastering",
-      description:
-        "Professional mixing and mastering that ensures your music is competitive, balanced, and emotionally impactful. We craft clarity, depth, and precision so your tracks connect with listeners across every platform.",
-      icon: <Speaker className="w-6 h-6" />,
-    },
-    {
-      title: "Post-Production Sound Services",
-      description:
-        "Comprehensive audio post for film, TV, and multimedia projects. Services include dialogue editing, ADR, sound design and re-recording mixing—delivering immersive, broadcast-ready sound tailored to each production's needs.",
-      icon: <AudioWaveform className="w-6 h-6" />,
-    },
-  ];
+export function ServicesSection() {
+  const { state } = useLocation();
 
   return (
-    <div className="space-y-8">
-      {/* Removed the internal title + divider to avoid double heading */}
-      <p className="text-center text-muted-foreground">
-        Boutique music production and sound services tailored to your vision
-      </p>
-
-      <div className="grid gap-6">
-        {services.map((service, idx) => (
-          <div key={idx} className="group">
-            <div className="flex items-center gap-4 p-4 rounded-lg bg-card/10 border border-border/50 hover:border-primary/30 transition-all duration-300">
-              {/* Icon container: fixed square, centered icon */}
-              <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors duration-300">
-                {service.icon}
-              </div>
-
-              <div className="space-y-1">
-                <h4 className="font-semibold text-foreground leading-none">
-                  {service.title}
-                </h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {service.description}
-                </p>
-              </div>
-            </div>
-          </div>
-        ))}
+    <div className="space-y-6">
+      <div className="grid gap-6 sm:grid-cols-[2fr_3fr] sm:items-start">
+        <img src={studio} alt="Guitars at Death Star Studios" width={720} height={1080}
+          className="mx-auto h-auto w-full max-w-[220px] rounded-lg border border-border sm:max-w-none" />
+        <div className="space-y-5">
+          <section>
+            <h3 className="font-raleway text-xl">Music Production and Mixing</h3>
+            <p className="my-3 text-sm leading-relaxed text-muted-foreground">I work with artists from demo to final master, developing arrangements, recording vocals and instruments, and shaping the sound of each track. I also offer standalone mixing and mastering.</p>
+            <Link replace state={state} to="/music" className="inline-flex items-center gap-2 text-sm hover:underline">Hear the music <ArrowRight size={15} /></Link>
+          </section>
+          <section className="border-t border-border pt-5">
+            <h3 className="font-raleway text-xl">Sound for picture</h3>
+            <p className="my-3 text-sm leading-relaxed text-muted-foreground">I edit dialogue, create Foley and sound effects, and mix audio for films, series, and ads. I offer stereo and 5.1 surround mixing for broadcast and streaming.</p>
+            <Link replace state={state} to="/post-production" className="inline-flex items-center gap-2 text-sm hover:underline">Watch selected projects <ArrowRight size={15} /></Link>
+          </section>
+        </div>
+      </div>
+      <div className="border-t border-border pt-5">
+        <Link replace state={state} to="/contact" className="inline-flex items-center gap-2 text-sm hover:underline">Get in touch about a project <ArrowRight size={15} /></Link>
       </div>
     </div>
   );
-};
+}

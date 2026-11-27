@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Modal } from '@/components/Modal';
 import { AboutSection } from '@/components/sections/AboutSection';
 import { ServicesSection } from '@/components/sections/ServicesSection';
-import { WorkSection } from '@/components/sections/WorkSection';
+import { MusicSection } from '@/components/sections/MusicSection';
 import { ContactSection } from '@/components/sections/ContactSection';
+import { PostProductionSection } from '@/components/sections/PostProductionSection';
+import NotFound from './NotFound';
 import studioBackground from '@/assets/studio-background.jpg';
 import logoStacked from '@/assets/Estico-Logo-stacked.png';
 import logoDefault from '@/assets/Estico-Logo.png';
@@ -15,37 +18,33 @@ const logoSrc = useStacked ? logoStacked : logoDefault;
 
 
 
-type Section = 'about' | 'services' | 'work' | 'contact' | null;
+const sections = [
+  { path: 'about', title: 'About', component: AboutSection },
+  { path: 'services', title: 'Services', component: ServicesSection },
+  { path: 'music', title: 'Music', component: MusicSection },
+  { path: 'post-production', title: 'Post-Production', component: PostProductionSection },
+  { path: 'contact', title: 'Contact', component: ContactSection },
+];
 
 const Index = () => {
-  const [activeSection, setActiveSection] = useState<Section>(null);
+  const { section } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const active = sections.find(item => item.path === section);
+  const ActiveComponent = active?.component;
 
-    // Brighten background on mobile only when a modal is open
-    useEffect(() => {
-      const root = document.documentElement;
-      if (activeSection) root.classList.add('modal-open');
-      else root.classList.remove('modal-open');
-      return () => root.classList.remove('modal-open');
-    }, [activeSection]);
+  useEffect(() => {
+    if (!active) return;
+    const previousTitle = document.title;
+    document.title = active.title + ' | ESTICO Music';
+    document.documentElement.classList.add('modal-open');
+    return () => {
+      document.title = previousTitle;
+      document.documentElement.classList.remove('modal-open');
+    };
+  }, [active]);
 
-  const sections = [
-    { id: 'about' as const, title: 'About', component: AboutSection },
-    { id: 'services' as const, title: 'Services', component: ServicesSection },
-    { id: 'work' as const, title: 'Work', component: WorkSection },
-    { id: 'contact' as const, title: 'Contact', component: ContactSection },
-  ];
-
-  const getModalTitle = (section: Section) => {
-    switch (section) {
-      case 'about': return 'About ESTICO Music';
-      case 'services': return 'Our Services';
-      case 'work': return 'Featured Projects';
-      case 'contact': return 'Contact Us';
-      default: return '';
-    }
-  };
-
-  const ActiveComponent = sections.find(s => s.id === activeSection)?.component;
+  if (section && !active) return <NotFound />;
 
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -93,25 +92,26 @@ const Index = () => {
 
 
           {/* Navigation Buttons */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
+          <nav aria-label="Main navigation" className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:justify-center">
             {sections.map((section) => (
-              <button
-                key={section.id}
-                onClick={() => setActiveSection(section.id)}
-                className="btn-boutique"
+              <Link
+                key={section.path}
+                to={'/' + section.path}
+                state={{ fromLanding: true }}
+                className="btn-boutique px-3 whitespace-nowrap last:col-span-2 md:px-5"
               >
                 {section.title}
-              </button>
+              </Link>
             ))}
-          </div>
+          </nav>
         </div>
       </div>
 
       {/* Modal */}
       <Modal
-        isOpen={activeSection !== null}
-        onClose={() => setActiveSection(null)}
-        title={getModalTitle(activeSection)}
+        isOpen={Boolean(active)}
+        onClose={() => location.state?.fromLanding ? navigate(-1) : navigate('/', { replace: true })}
+        title={active?.title ?? ''}
       >
         {ActiveComponent && <ActiveComponent />}
       </Modal>
