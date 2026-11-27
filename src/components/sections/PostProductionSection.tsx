@@ -12,6 +12,7 @@ const projects = [
 
 const credits = [
   { title: 'Rattled!', details: 'Feature film · Amazon Prime Video · 2022', role: 'Sound designer and sole audio post engineer. Handled dialogue editing, ADR, Foley, sound design, and the stereo and 5.1 mixes.', url: 'https://www.imdb.com/title/tt13136138/' },
+  { title: 'Model', details: 'Feature film · 2022', role: 'Sole audio post engineer. Handled dialogue editing, ADR, Foley, sound design, and the stereo and 5.1 mixes.' },
   { title: 'Succession & Burden of Proof', details: 'HBO · 2023', role: 'Re-recording mixer on selected episodes of Succession season 4 (Latin American Spanish and Brazilian Portuguese) and Burden of Proof season 1 (Latin American Spanish).' },
   { title: 'The Wingfeather Saga', details: 'Angel Studios · 2024', role: 'Full French-language mix for season 1.' },
   { title: 'Nike', details: 'Nike Training Club app', role: 'Mixing and sound design for yoga and breathwork programs in English and five other languages.' },
@@ -93,7 +94,7 @@ function ProjectPlayer({ project }: { project: (typeof projects)[number] }) {
 export function PostProductionSection() {
   return (
     <div className="space-y-8">
-      <p className="leading-relaxed text-muted-foreground">Mixer and sound designer for film, TV and advertising.</p>
+      <p className="leading-relaxed text-muted-foreground">Mixer and sound designer for film, TV and advertising. Credits include HBO's Succession, Fox Sports' NFL and FIFA Women's World Cup coverage, and full audio post on feature films including Rattled!</p>
         <section aria-labelledby="projects">
           <h2 id="projects" className="mb-7 font-raleway text-2xl font-light">Selected projects</h2>
           <div className="grid gap-x-8 gap-y-10 md:grid-cols-2">

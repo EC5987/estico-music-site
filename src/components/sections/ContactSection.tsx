@@ -9,7 +9,7 @@ export const ContactSection: React.FC = () => {
       {/* Intro Text */}
       <div className="text-center space-y-4">
         <p className="text-muted-foreground">
-          Ready to create something extraordinary together?
+          Tell me about your project, whether it's a record, a mix, or sound for picture.
         </p>
       </div>
 

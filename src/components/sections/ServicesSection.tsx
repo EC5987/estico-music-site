@@ -17,8 +17,8 @@ export function ServicesSection() {
             <Link replace state={state} to="/music" className="inline-flex items-center gap-2 text-sm hover:underline">Hear the music <ArrowRight size={15} /></Link>
           </section>
           <section className="border-t border-border pt-5">
-            <h3 className="font-raleway text-xl">Sound for picture</h3>
-            <p className="my-3 text-sm leading-relaxed text-muted-foreground">I edit dialogue, create Foley and sound effects, and mix audio for films, series, and ads. I offer stereo and 5.1 surround mixing for broadcast and streaming.</p>
+            <h3 className="font-raleway text-xl">Sound for Picture</h3>
+            <p className="my-3 text-sm leading-relaxed text-muted-foreground">I edit dialogue, record ADR and Foley, design sound effects, and mix audio for films, series and ads, in stereo and 5.1 for broadcast and streaming.</p>
             <Link replace state={state} to="/post-production" className="inline-flex items-center gap-2 text-sm hover:underline">Watch selected projects <ArrowRight size={15} /></Link>
           </section>
         </div>
